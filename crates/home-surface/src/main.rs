@@ -4,6 +4,8 @@
 use chrono::Local;
 use speedyui::prelude::*;
 
+mod update;
+
 // Palette ---------------------------------------------------------------
 const BG: Color = Color::from_rgb(0.055, 0.065, 0.085);
 const CARD: Color = Color::from_rgb(0.105, 0.115, 0.145);
@@ -222,6 +224,9 @@ fn widgets() -> Box<dyn Element> {
 }
 
 fn main() {
+    // Start the periodic self-update check in the background.
+    update::spawn_update_checker();
+
     let root = rect(BG)
         .fill()
         .padding(48.0)
