@@ -3,39 +3,47 @@
 use speedy2d::Graphics2D;
 use speedy2d::Window;
 use speedy2d::color::Color;
-use speedy2d::dimen::{UVec2, Vec2};
-use speedy2d::font::Font;
-use speedy2d::window::{WindowCreationOptions, WindowHandler, WindowHelper, WindowPosition, WindowSize};
+use speedy2d::dimen::UVec2;
+use speedy2d::window::{
+    WindowCreationOptions, WindowHandler, WindowHelper, WindowPosition, WindowSize,
+};
 
+use crate::context::MeasureContext;
 use crate::context::RenderContext;
 use crate::elements::Element;
-use crate::layout::{Bounds, Size, SizeConstraint};
+use crate::layout::Bounds;
+use crate::layout::Size;
+use crate::layout::Vec2;
+use crate::style::FontManager;
 
 /// The top-level application, hosting a single root [`Element`].
 pub struct SpeedyApplication {
     title: String,
-    font: Font,
     root: Box<dyn Element>,
     background: Color,
     window_size: UVec2,
     multisampling: u16,
+
+    fonts: FontManager,
 }
 
 impl SpeedyApplication {
     /// Creates a new application with the given title and root element.
-    pub fn new(title: &str, root: impl Into<Box<dyn Element>>) -> Self {
-        let font_bytes =
-            include_bytes!("../../../fonts/SourceSans/SourceSans3-VariableFont_wght.ttf");
-        let font = Font::new(font_bytes).expect("failed to load bundled font");
-
+    pub fn new(title: &str, root: Box<dyn Element>) -> Self {
         SpeedyApplication {
             title: title.to_owned(),
-            font,
-            root: root.into(),
-            background: Color::from_rgb(0.8, 0.9, 1.0),
+            root,
+            background: Color::from_rgb(0.0, 0.0, 0.0),
             window_size: UVec2::new(640, 480),
             multisampling: 16,
+
+            fonts: FontManager::default(),
         }
+    }
+
+    pub fn register_font(mut self, name: &str, bytes: &[u8]) -> Self {
+        self.fonts.register(name, bytes);
+        self
     }
 
     /// Sets the window background color.
@@ -68,7 +76,8 @@ impl SpeedyApplication {
         )
         .with_multisampling(self.multisampling);
 
-        let window = Window::new_with_options(&self.title, options).expect("failed to create window");
+        let window =
+            Window::new_with_options(&self.title, options).expect("failed to create window");
 
         window.run_loop(self);
     }
@@ -79,14 +88,19 @@ impl WindowHandler for SpeedyApplication {
         let size = helper.get_size_pixels().into_f32();
         let window_size = Size::new(size.x, size.y);
 
+        // Run the tree update loop
+        self.root.update();
+
+        // Triggers the layout logic for layout handlers
+        let measure_ctx = MeasureContext::new(&self.fonts);
+        let render_size = self.root.measure(&measure_ctx, window_size);
+        let bounds = Bounds::new(Vec2::new(0.0, 0.0), render_size);
+
         graphics.clear_screen(self.background);
 
-        let constraints = SizeConstraint::loose(window_size);
-        self.root.measure(&self.font, constraints);
-
-        let bounds = Bounds::new(Vec2::new(0.0, 0.0), window_size);
-        let mut ctx = RenderContext::new(graphics, &self.font);
-        self.root.paint(bounds, &mut ctx);
+        // Run the render loop
+        let mut ctx = RenderContext::new(graphics, &self.fonts);
+        self.root.paint(&mut ctx, bounds);
 
         helper.request_redraw();
     }

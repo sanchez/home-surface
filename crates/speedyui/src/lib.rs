@@ -23,31 +23,10 @@
 //! SpeedyApplication::new("SpeedyUI", root).run();
 //! ```
 
-mod application;
-mod context;
-mod layout;
-mod style;
-
+pub mod context;
 pub mod elements;
+pub mod layout;
+pub mod style;
 
+mod application;
 pub use application::SpeedyApplication;
-pub use context::RenderContext;
-pub use layout::{Align, Bounds, Direction, EdgeInsets, Justify, Size, SizeConstraint, Sizing};
-pub use style::{Border, BorderFill, Gradient};
-
-pub use elements::{
-    Circle, Component, ComponentElement, Dynamic, Element, Rect, Stack, Text, circle, col,
-    component, dynamic, rect, rounded_rect, row, text,
-};
-
-/// Commonly used types and constructors.
-pub mod prelude {
-    pub use speedy2d::color::Color;
-
-    pub use crate::{
-        Align, Border, BorderFill, Bounds, Circle, Component, ComponentElement, Direction, Dynamic,
-        EdgeInsets, Element, Gradient, Justify, Rect, RenderContext, Size, SizeConstraint, Sizing,
-        SpeedyApplication, Stack, Text, circle, col, component, dynamic, rect, rounded_rect, row,
-        text,
-    };
-}

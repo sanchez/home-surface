@@ -7,3 +7,4 @@ edition = "2024"
 chrono = "0.4.46"
 self_update = "1.4.0"
 speedyui = { path = "../speedyui" }
+speedy2d = "3.1.0"

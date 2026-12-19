@@ -973,6 +973,7 @@ version = "0.1.0"
 dependencies = [
  "chrono",
  "self_update",
+ "speedy2d",
  "speedyui",
 ]
 
